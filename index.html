@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>João Guimarães | Arquitetura de Alto Padrão</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* === ESTILOS GERAIS === */
+        :root {
+            --primary-gold: #c5a059;
+            --dark-bg: #0a0a0a;
+            --card-bg: #151515;
+            --text-light: #ffffff;
+            --transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--dark-bg); color: var(--text-light); line-height: 1.6; overflow-x: hidden; scroll-behavior: smooth; }
+        h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* === HERO SECTION === */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            background: linear-gradient(rgba(0,0,0,0.75), rgba(0,0,0,0.75)), 
+                        url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&q=80&w=2070') center/cover no-repeat;
+        }
+
+        .hero-content { max-width: 850px; }
+        .hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); line-height: 1.1; margin-bottom: 20px; }
+        .hero p { font-size: 1.1rem; font-weight: 300; margin-bottom: 35px; color: #ddd; }
+        
+        .btn-cta {
+            padding: 18px 40px;
+            background-color: var(--primary-gold);
+            color: #000;
+            text-decoration: none;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            border: 1px solid var(--primary-gold);
+            cursor: pointer;
+            display: inline-block;
+        }
+        .btn-cta:hover { background-color: transparent; color: var(--primary-gold); transform: translateY(-3px); }
+
+        /* === GALERIA DE PROJETOS === */
+        .gallery { padding: 100px 0; background-color: #0d0d0d; }
+        .section-title { text-align: center; margin-bottom: 60px; }
+        .section-title h2 { font-size: 2.8rem; color: var(--primary-gold); margin-bottom: 10px; }
+        .section-title p { font-weight: 300; color: #777; text-transform: uppercase; letter-spacing: 2px; font-size: 0.8rem; }
+
+        .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; }
+        .card { background: var(--card-bg); border: 1px solid #222; overflow: hidden; transition: var(--transition); }
+        .card:hover { border-color: var(--primary-gold); }
+        .card-img { width: 100%; height: 240px; overflow: hidden; }
+        .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease; filter: brightness(0.8); }
+        .card:hover img { transform: scale(1.05); filter: brightness(1); }
+        .card-content { padding: 25px; }
+        .card-content h3 { font-size: 1.6rem; margin-bottom: 12px; }
+        .card-content p { font-size: 0.9rem; color: #aaa; font-weight: 300; }
+
+        /* === SEÇÃO O ARQUITETO (JOÃO GUIMARÃES) === */
+        .about-architect { padding: 100px 0; background-color: var(--dark-bg); }
+        .about-flex { display: flex; align-items: center; gap: 60px; justify-content: center; flex-wrap: wrap; }
+        
+        .about-image { flex: 0 0 320px; position: relative; }
+        .about-image img { width: 100%; height: auto; border: 1px solid var(--primary-gold); padding: 10px; grayscale: 100%; }
+        .about-image img:hover { grayscale: 0%; transition: 0.5s; }
+
+        .about-text { flex: 1; max-width: 600px; }
+        .about-text span { color: var(--primary-gold); text-transform: uppercase; letter-spacing: 3px; font-size: 0.8rem; font-weight: 600; }
+        .about-text h2 { font-size: 3rem; margin: 15px 0 25px 0; line-height: 1; }
+        .about-text p { font-size: 1.05rem; color: #ccc; margin-bottom: 20px; font-weight: 300; }
+        .about-text .highlight { color: var(--primary-gold); font-weight: 600; }
+
+        /* === FORMULÁRIO ESTILO TYPEFORM === */
+        .quiz-section { padding: 100px 0; background-color: #0d0d0d; }
+        .quiz-container { 
+            max-width: 650px; margin: 0 auto; background: var(--card-bg); padding: 40px; 
+            border: 1px solid #222; position: relative; min-height: 480px;
+        }
+        
+        .progress-bar { position: absolute; top: 0; left: 0; height: 4px; background: var(--primary-gold); width: 0%; transition: 0.5s; }
+        .step { display: none; }
+        .step.active { display: block; animation: slideIn 0.5s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .quiz-container h4 { font-size: 1.7rem; margin-bottom: 30px; line-height: 1.2; }
+        .options-list { list-style: none; }
+        .option-item {
+            padding: 14px 20px; border: 1px solid #333; margin-bottom: 10px; cursor: pointer;
+            transition: 0.3s; font-weight: 300; font-size: 0.95rem;
+        }
+        .option-item:hover { border-color: var(--primary-gold); background: rgba(197, 160, 89, 0.05); }
+        .option-item.selected { background: var(--primary-gold); color: #000; border-color: var(--primary-gold); font-weight: 600; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; color: #888; font-size: 0.75rem; text-transform: uppercase; }
+        .input-group input {
+            width: 100%; background: transparent; border: none; border-bottom: 1px solid #444;
+            color: #fff; padding: 12px 0; font-size: 1.1rem; outline: none; transition: 0.3s;
+        }
+        .input-group input:focus { border-bottom-color: var(--primary-gold); }
+
+        /* === RODAPÉ === */
+        footer { padding: 40px 0; text-align: center; font-size: 0.75rem; color: #444; letter-spacing: 1px; }
+
+        @media (max-width: 768px) {
+            .about-flex { flex-direction: column; text-align: center; }
+            .about-image { flex: 0 0 260px; }
+            .hero h1 { font-size: 2.5rem; }
+            .quiz-container { padding: 30px 20px; margin: 0 10px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- HERO -->
+    <header class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>A Excelência da Arquitetura por João Guimarães.</h1>
+                <p>Transformando visões em realidade com o rigor técnico e a sofisticação de quem coordena cada etapa do seu projeto de alto padrão.</p>
+                <a href="#quiz" class="btn-cta">Solicitar Projeto Exclusivo</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- GALERIA -->
+    <section class="gallery">
+        <div class="container">
+            <div class="section-title">
+                <p>Portfólio Seletivo</p>
+                <h2>Inspirações e Conceitos</h2>
+            </div>
+            <div class="cards-grid">
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&q=80&w=800" alt="Conceito Aberto"></div>
+                    <div class="card-content">
+                        <h3>Conceito Aberto & Integração</h3>
+                        <p>Otimização de fluxos e valorização da luz natural através de um olhar técnico que prioriza a convivência.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1600566752355-35792bedcfea?auto=format&fit=crop&q=80&w=800" alt="Casas Térreas"></div>
+                    <div class="card-content">
+                        <h3>Casas Térreas Luxuosas</h3>
+                        <p>A imponência da arquitetura horizontal com aproveitamento total do terreno e acessibilidade sofisticada.</p>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-img"><img src="https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&q=80&w=800" alt="Sobrados Modernos"></div>
+                    <div class="card-content">
+                        <h3>Sobrados Contemporâneos</h3>
+                        <p>Volumetria arrojada e design autoral para residências que se tornam marcos arquitetônicos.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- O ARQUITETO -->
+    <section class="about-architect">
+        <div class="container">
+            <div class="about-flex">
+                <div class="about-image">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=600" alt="João Guimarães Arquiteto">
+                </div>
+                <div class="about-text">
+                    <span>Assinatura Técnica</span>
+                    <h2>João Guimarães</h2>
+                    <p>Com <span class="highlight">15 anos de atuação</span> no mercado de luxo, João Guimarães consolidou sua carreira através da fusão entre estética apurada e precisão executiva.</p>
+                    <p>Sua filosofia de trabalho baseia-se na segurança do cliente: um arquiteto não apenas desenha, ele gerencia riscos, coordena prazos e garante que o investimento se transforme em valor imobiliário real.</p>
+                    <p>Ao escolher este escritório, você conta com a experiência de quem já entregou dezenas de projetos complexos, sempre com o foco na exclusividade e na personalização de cada detalhe.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="quiz-section">
+        <div class="container">
+            <div class="quiz-container">
+                <div class="progress-bar" id="progressBar"></div>
+                <form id="leadForm">
+                    <div class="step active" data-step="1">
+                        <h4>Quando você pretende iniciar o projeto ou obra com o arquiteto?</h4>
+                        <div class="options-list">
+                            <div class="option-item" data-value="Imediato" data-score="10">O quanto antes / Imediato</div>
+                            <div class="option-item" data-value="Em até 3 meses" data-score="5">Em até 3 meses</div>
+                            <div class="option-item" data-value="Pesquisando" data-score="1">Apenas pesquisando / Sem pressa</div>
+                        </div>
+                    </div>
+
+                    <div class="step" data-step="2">
+                        <h4>Qual é o foco principal do seu projeto?</h4>
+                        <div class="options-list">
+                            <div class="option-item" data-value="Construção do Zero" data-score="10">Construção residencial ou comercial do zero</div>
+                            <div class="option-item" data-value="Reforma Completa" data-score="8">Reforma completa de casa ou apartamento</div>
+                            <div class="option-item" data-value="Design de Interiores" data-score="5">Design de interiores de ambientes específicos</div>
+                            <div class="option-item" data-value="Consultoria" data-score="2">Apenas uma consultoria rápida</div>
+                        </div>
+                    </div>
+
+                    <div class="step" data-step="3">
+                        <h4>Qual o investimento estimado para a execução total da obra?</h4>
+                        <div class="options-list">
+                            <div class="option-item" data-value="Acima de R$ 300 mil" data-score="10">Acima de R$ 300 mil</div>
+                            <div class="option-item" data-value="Entre R$ 100 mil e R$ 300 mil" data-score="5">Entre R$ 100 mil e R$ 300 mil</div>
+                            <div class="option-item" data-value="Abaixo de R$ 100 mil" data-score="2">Abaixo de R$ 100 mil</div>
+                        </div>
+                    </div>
+
+                    <div class="step" data-step="4">
+                        <h4>Finalize seu cadastro para a consultoria de João Guimarães:</h4>
+                        <div class="input-group">
+                            <label>Nome Completo</label>
+                            <input type="text" id="nome" placeholder="Seu nome aqui" required>
+                        </div>
+                        <div class="input-group">
+                            <label>WhatsApp</label>
+                            <input type="tel" id="whatsapp" placeholder="(00) 00000-0000" required>
+                        </div>
+                        <button type="submit" class="btn-cta" style="width: 100%;">Enviar e Falar com o Arquiteto</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 João Guimarães Arquitetura & Design. Projetos de Assinatura.</p>
+    </footer>
+
+    <script>
+        // === CONFIGURAÇÕES ===
+        const URL_GOOGLE_SCRIPT = "https://docs.google.com/spreadsheets/d/1WRrdzgut45fIiiWc8w4hX0OgC4xd7KuC57IM5LEWJFc/edit?usp=sharing";
+        const NUMERO_WHATSAPP = "14991362156";
+
+        // === LOGICA DO FORMULÁRIO ===
+        let currentStep = 1;
+        let totalScore = 0;
+        const formData = { urgencia: "", escopo: "", orcamento: "", nome: "", whatsapp: "", score: 0, status: "" };
+
+        // Máscara WhatsApp
+        document.getElementById('whatsapp').addEventListener('input', (e) => {
+            let v = e.target.value.replace(/\D/g, "");
+            v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+            v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+            e.target.value = v.substring(0, 15);
+        });
+
+        const steps = document.querySelectorAll('.step');
+        const progressBar = document.getElementById('progressBar');
+
+        const nextStep = () => {
+            steps[currentStep - 1].classList.remove('active');
+            currentStep++;
+            if(currentStep <= steps.length) {
+                steps[currentStep - 1].classList.add('active');
+                progressBar.style.width = ((currentStep - 1) / (steps.length - 1) * 100) + "%";
+            }
+        };
+
+        document.querySelectorAll('.option-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const stepIdx = this.closest('.step').dataset.step;
+                const score = parseInt(this.dataset.score);
+                const value = this.dataset.value;
+
+                if(stepIdx == 1) formData.urgencia = value;
+                if(stepIdx == 2) formData.escopo = value;
+                if(stepIdx == 3) formData.orcamento = value;
+
+                totalScore += score;
+                this.classList.add('selected');
+                setTimeout(nextStep, 400);
+            });
+        });
+
+        // === SISTEMA DE LEAD SCORING E SUBMIT ===
+        document.getElementById('leadForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            formData.nome = document.getElementById('nome').value;
+            formData.whatsapp = document.getElementById('whatsapp').value;
+            formData.score = totalScore;
+
+            if(totalScore >= 25) formData.status = "Quente 🔥";
+            else if(totalScore >= 12) formData.status = "Morno ⚡";
+            else formData.status = "Frio ❄️";
+
+            const msg = `*NOVO LEAD - JOÃO GUIMARÃES*%0A%0A` +
+                        `*Nome:* ${formData.nome}%0A` +
+                        `*WhatsApp:* ${formData.whatsapp}%0A%0A` +
+                        `*RESPOSTAS:*%0A` +
+                        `- Início: ${formData.urgencia}%0A` +
+                        `- Foco: ${formData.escopo}%0A` +
+                        `- Budget: ${formData.orcamento}%0A%0A` +
+                        `_Score: ${formData.score} | Classificação: ${formData.status}_`;
+
+            fetch(URL_GOOGLE_SCRIPT, {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            }).then(() => {
+                window.location.href = `https://wa.me/${NUMERO_WHATSAPP}?text=${msg}`;
+            }).catch(() => {
+                window.location.href = `https://wa.me/${NUMERO_WHATSAPP}?text=${msg}`;
+            });
+        });
+    </script>
+</body>
+</html>
